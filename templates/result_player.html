@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row">
+  <div class="col-md-8 mx-auto">
+    <div class="card shadow-sm mb-3">
+      <div class="card-body">
+        <h3>{{ player.get('name') }} <small class="text-muted">({{ player.get('tag') }})</small></h3>
+        <p>Trophies: {{ player.get('trophies', 'N/A') }} | Best: {{ player.get('bestTrophies', 'N/A') }}</p>
+        <p>ExpLevel: {{ player.get('expLevel', 'N/A') }} | Clan: {% if player.get('clan') %} {{ player.get('clan').get('name') }} {% else %} — {% endif %}</p>
+        <hr>
+        <pre class="small">{{ player | tojson(indent=2) }}</pre>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

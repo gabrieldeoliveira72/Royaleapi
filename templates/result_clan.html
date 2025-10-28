@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row">
+  <div class="col-md-8 mx-auto">
+    <div class="card shadow-sm mb-3">
+      <div class="card-body">
+        <h3>{{ clan.get('name') }} <small class="text-muted">({{ clan.get('tag') }})</small></h3>
+        <p>Level: {{ clan.get('clanLevel', 'N/A') }} | Members: {{ clan.get('members', 'N/A') }}</p>
+        <p>Type: {{ clan.get('type') }} | Location: {{ clan.get('location', {}).get('name', 'N/A') }}</p>
+        <hr>
+        <h5>Membros</h5>
+        {% if clan.get('members') %}
+          <ul class="list-group mb-3">
+            {% for m in clan.get('members') %}
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                  <strong>{{ m.get('name') }}</strong> <small class="text-muted">({{ m.get('tag') }})</small><br>
+                  Role: {{ m.get('role') }} | Trophies: {{ m.get('trophies', 'N/A') }}
+                </div>
+                <span class="badge bg-primary rounded-pill">{{ m.get('donations', 0) }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted">Nenhum membro listado.</p>
+        {% endif %}
+        <hr>
+        <pre class="small">{{ clan | tojson(indent=2) }}</pre>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

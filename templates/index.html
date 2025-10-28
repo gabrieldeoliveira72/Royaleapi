@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row">
+  <div class="col-md-8 mx-auto">
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h5 class="card-title">Pesquisar</h5>
+        <form method="post" action="{{ url_for('search') }}">
+          <div class="mb-3">
+            <label class="form-label">Pesquisar por</label>
+            <select class="form-select" name="kind">
+              <option value="player">Jogador</option>
+              <option value="clan">Clã</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Modo</label>
+            <select class="form-select" name="mode" id="modeSelect">
+              <option value="tag">Tag (ex: #P2Y99U8)</option>
+              <option value="name">Nome</option>
+            </select>
+            <div class="form-text">
+              <small class="text-muted">
+                <strong>Nota:</strong> Para jogadores, apenas busca por Tag funciona. 
+                Para clãs, tanto Tag quanto Nome funcionam.
+              </small>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Consulta</label>
+            <input type="text" class="form-control" name="query" id="queryInput" placeholder="Digite a tag (ex: #P2Y99U8)">
+          </div>
+
+          <button class="btn btn-primary">Pesquisar</button>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        const kindSelect = document.querySelector('select[name="kind"]');
+        const modeSelect = document.querySelector('select[name="mode"]');
+        const nameOption = modeSelect.querySelector('option[value="name"]');
+        const queryInput = document.querySelector('#queryInput');
+        
+        function updateModeOptions() {
+          if (kindSelect.value === 'player') {
+            nameOption.disabled = true;
+            if (modeSelect.value === 'name') {
+              modeSelect.value = 'tag';
+            }
+            queryInput.placeholder = 'Digite a tag do jogador (ex: #P2Y99U8)';
+          } else {
+            nameOption.disabled = false;
+            if (modeSelect.value === 'name') {
+              queryInput.placeholder = 'Digite o nome do clã';
+            } else {
+              queryInput.placeholder = 'Digite a tag do clã (ex: #2PP)';
+            }
+          }
+        }
+        
+        function updatePlaceholder() {
+          if (kindSelect.value === 'clan' && modeSelect.value === 'name') {
+            queryInput.placeholder = 'Digite o nome do clã';
+          } else if (kindSelect.value === 'clan') {
+            queryInput.placeholder = 'Digite a tag do clã (ex: #2PP)';
+          } else {
+            queryInput.placeholder = 'Digite a tag do jogador (ex: #P2Y99U8)';
+          }
+        }
+        
+        kindSelect.addEventListener('change', updateModeOptions);
+        modeSelect.addEventListener('change', updatePlaceholder);
+        updateModeOptions(); // Executar na carga inicial
+      });
+    </script>
+
+    {% if players %}
+      <div class="card shadow-sm mb-3">
+        <div class="card-body">
+          <h5>Jogadores encontrados</h5>
+          <ul class="list-group">
+            {% for p in players %}
+              <li class="list-group-item">
+                <strong>{{ p.get('name') }}</strong> — Tag: {{ p.get('tag') }} — Trophies: {{ p.get('trophies', 'N/A') }}
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    {% endif %}
+
+    {% if clans %}
+      <div class="card shadow-sm mb-3">
+        <div class="card-body">
+          <h5>Clãs encontrados</h5>
+          <ul class="list-group">
+            {% for c in clans %}
+              <li class="list-group-item">
+                <strong>{{ c.get('name') }}</strong> — Tag: {{ c.get('tag') }} — Level: {{ c.get('clanLevel', 'N/A') }}
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
